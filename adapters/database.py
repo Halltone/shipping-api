@@ -1,5 +1,7 @@
 import os
+from typing import Any
 import psycopg
+
 
 class DatabaseConnection:
     _instance = None
@@ -12,8 +14,7 @@ class DatabaseConnection:
                 "DATABASE_URL",
                 "postgresql://postgres:postgres@localhost:5432/shipping_db",
             )
-
         return cls._instance
 
-    def get_connection(self):
+    def get_connection(self) -> psycopg.Connection[Any]:
         return psycopg.connect(self.database_url)
