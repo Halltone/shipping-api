@@ -1,6 +1,6 @@
 from domain.models import Envio
-from domain.ports import RepositorioEnvios
-from adapters.database import DatabaseConnection
+from application.ports.outbound import RepositorioEnvios
+from adapters.outbound.postgres.database import DatabaseConnection
 
 
 class RepositorioPostgres(RepositorioEnvios):

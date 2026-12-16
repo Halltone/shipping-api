@@ -1,6 +1,6 @@
 import pytest
 from domain.models import Envio
-from domain.ports import RepositorioEnvios
+from application.ports.outbound import RepositorioEnvios
 from domain.strategies import EnvioFactory, EnvioNacional, EnvioInternacional
 
 

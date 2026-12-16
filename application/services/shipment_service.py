@@ -1,8 +1,9 @@
 from domain.models import Envio
-from domain.ports import RepositorioEnvios
+from application.ports.inbound import ServicioEnvioPort
+from application.ports.outbound import RepositorioEnvios
 from domain.strategies import EnvioFactory
 
-class ServicioEnvio:
+class ServicioEnvio(ServicioEnvioPort):
     def __init__(self, repositorio: RepositorioEnvios):
         self.repositorio = repositorio
 

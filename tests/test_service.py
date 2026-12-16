@@ -1,7 +1,7 @@
 import pytest
 from domain.models import Envio
-from domain.ports import RepositorioEnvios
-from service.shipment_service import ServicioEnvio
+from application.ports.outbound import RepositorioEnvios
+from application.services.shipment_service import ServicioEnvio
 
 
 class RepositorioEnMemoria(RepositorioEnvios):

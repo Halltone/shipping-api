@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from service.shipment_service import ServicioEnvio
-from adapters.postgres_repository import RepositorioPostgres
+from application.services.shipment_service import ServicioEnvio
+from adapters.outbound.postgres.postgres_repository import RepositorioPostgres
 
 router = APIRouter()
 

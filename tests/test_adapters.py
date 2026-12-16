@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
-from adapters.database import DatabaseConnection
-from adapters.api import get_servicio
-from service.shipment_service import ServicioEnvio
+from adapters.outbound.postgres.database import DatabaseConnection
+from adapters.inbound.http.api import get_servicio
+from application.services.shipment_service import ServicioEnvio
 from tests.test_service import RepositorioEnMemoria
 from main import app
 
