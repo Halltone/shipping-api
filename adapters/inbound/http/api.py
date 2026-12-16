@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from application.services.shipment_service import ServicioEnvio
-from adapters.outbound.postgres.postgres_repository import RepositorioPostgres
+from application.ports.inbound import ServicioEnvioPort
 
 router = APIRouter()
 
@@ -18,15 +17,14 @@ class EnvioResponse(BaseModel):
     costo_total: float
 
 
-def get_servicio() -> ServicioEnvio:
-    repositorio = RepositorioPostgres()
-    return ServicioEnvio(repositorio)
+def get_servicio() -> ServicioEnvioPort:
+    raise NotImplementedError("Dependencia ServicioEnvioPort no configurada")
 
 
 @router.post("/envios", response_model=EnvioResponse, status_code=201)
 def crear_envio(
     datos: EnvioRequest,
-    servicio: ServicioEnvio = Depends(get_servicio),
+    servicio: ServicioEnvioPort = Depends(get_servicio),
 ):
     try:
         envio = servicio.crear_envio(datos.peso, datos.tipo_de_envio)
@@ -41,7 +39,7 @@ def crear_envio(
 
 
 @router.get("/envios", response_model=list[EnvioResponse])
-def listar_envios(servicio: ServicioEnvio = Depends(get_servicio)):
+def listar_envios(servicio: ServicioEnvioPort = Depends(get_servicio)):
     envios = servicio.obtener_envios()
     return [
         EnvioResponse(
