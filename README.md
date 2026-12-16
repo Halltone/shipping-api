@@ -106,5 +106,10 @@ Lista todos los envíos registrados (`200 OK`).
 Las pruebas usan un repositorio en memoria (`RepositorioEnMemoria`) y `app.dependency_overrides` para ejecutarse sin depender de una base de datos real:
 
 ```bash
-pytest --cov=domain --cov=service --cov=adapters --cov-report=term-missing
+# Pruebas unitarias
+pytest --cov=domain --cov=application --cov=adapters --cov-report=term-missing
+
+# Pruebas unitarias + integración con PostgreSQL (PowerShell)
+$env:RUN_POSTGRES_TESTS="1"
+pytest --cov=domain --cov=application --cov=adapters --cov-report=term-missing
 ```
