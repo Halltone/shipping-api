@@ -8,17 +8,49 @@ class RepositorioPostgres(RepositorioEnvios):
         self.db = DatabaseConnection()
 
     def inicializar_esquema(self) -> None:
-        query = """
+        create_query = """
         CREATE TABLE IF NOT EXISTS envios (
             id SERIAL PRIMARY KEY,
             peso FLOAT NOT NULL,
             tipo_de_envio VARCHAR(50) NOT NULL,
-            costo_total FLOAT NOT NULL
+            costo_total NUMERIC(12, 2) NOT NULL
         );
+        """
+        type_query = """
+        SELECT data_type
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'envios'
+          AND column_name = 'costo_total';
+        """
+        invalid_rows_query = """
+        SELECT id, peso, tipo_de_envio, costo_total
+        FROM envios
+        WHERE costo_total = 'NaN'::float8
+           OR costo_total = 'Infinity'::float8
+           OR costo_total = '-Infinity'::float8
+           OR costo_total <= 0
+           OR costo_total >= 10000000000;
+        """
+        migrate_query = """
+        ALTER TABLE envios
+        ALTER COLUMN costo_total TYPE NUMERIC(12, 2)
+        USING ROUND(costo_total::numeric, 2);
         """
         with self.db.get_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute(query)
+                cur.execute(create_query)
+                cur.execute(type_query)
+                col_type = cur.fetchone()
+                if col_type and col_type[0] in ("double precision", "real"):
+                    cur.execute(invalid_rows_query)
+                    filas_invalidas = cur.fetchall()
+                    if filas_invalidas:
+                        raise RuntimeError(
+                            "Migración abortada: se detectaron filas con costo_total inválido "
+                            f"(NaN, infinito o fuera de rango) y no fueron borradas: {filas_invalidas}"
+                        )
+                    cur.execute(migrate_query)
 
     def guardar(self, envio: Envio) -> Envio:
         query = """

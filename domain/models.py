@@ -1,3 +1,4 @@
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
 
 PESO_MAXIMO = 1000.0
@@ -25,9 +26,28 @@ def normalizar_tipo_envio(tipo_de_envio: str) -> str:
     return tipo_normalizado
 
 
+def validar_costo(costo_total: Decimal | float | int | str) -> Decimal:
+    try:
+        costo = costo_total if isinstance(costo_total, Decimal) else Decimal(str(costo_total))
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("El costo total debe ser un número decimal válido") from exc
+    if not costo.is_finite():
+        raise ValueError("El costo total debe ser un número finito")
+    costo = costo.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if costo <= Decimal("0.00"):
+        raise ValueError("El costo total debe ser mayor a 0.00")
+    return costo
+
+
 class Envio:
-    def __init__(self, peso: float, tipo_de_envio: str, costo_total: float, id: int | None = None):
+    def __init__(
+        self,
+        peso: float,
+        tipo_de_envio: str,
+        costo_total: Decimal | float | int | str,
+        id: int | None = None,
+    ):
         self.id = id
         self.peso = validar_peso(peso)
         self.tipo_de_envio = normalizar_tipo_envio(tipo_de_envio)
-        self.costo_total = costo_total
+        self.costo_total = validar_costo(costo_total)

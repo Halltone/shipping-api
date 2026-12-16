@@ -32,7 +32,7 @@ def crear_envio(
             id=envio.id,
             peso=envio.peso,
             tipo_de_envio=envio.tipo_de_envio,
-            costo_total=envio.costo_total,
+            costo_total=float(envio.costo_total),
         )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
@@ -46,7 +46,7 @@ def listar_envios(servicio: ServicioEnvioPort = Depends(get_servicio)):
             id=e.id,
             peso=e.peso,
             tipo_de_envio=e.tipo_de_envio,
-            costo_total=e.costo_total,
+            costo_total=float(e.costo_total),
         )
         for e in envios
     ]
