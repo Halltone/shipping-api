@@ -5,9 +5,12 @@ API REST construida con **FastAPI**, **PostgreSQL** (`psycopg`) y **Arquitectura
 ## Arquitectura y Patrones de Diseño
 
 - **Arquitectura Hexagonal:**
-  - `domain/`: Entidad `Envio` (`domain/models.py`), puerto `RepositorioEnvios` con `ABC` (`domain/ports.py`), estrategias de tarifa y fábrica (`domain/strategies.py`). Sin dependencias de FastAPI ni de PostgreSQL.
-  - `service/`: Caso de uso `ServicioEnvio` (`service/shipment_service.py`), encargado de validar reglas de entrada y orquestar el cálculo y la persistencia a través del puerto `RepositorioEnvios`.
-  - `adapters/`: Adaptador HTTP en FastAPI (`adapters/api.py`), conexión Singleton a PostgreSQL (`adapters/database.py`) y repositorio PostgreSQL (`adapters/postgres_repository.py`).
+  - `domain/`: Entidad `Envio` y validaciones de invariantes (`peso` finito `> 0` y `<= 1000.0` kg, `tipo_de_envio` normalizado, `costo_total` en `Decimal` con `ROUND_HALF_UP` y `> 0.00`) en `domain/models.py`; estrategias de tarifa y fábrica (`domain/strategies.py`). Sin dependencias de FastAPI ni de PostgreSQL.
+  - `application/`: Puertos de entrada (`application/ports/inbound.py`) y salida (`application/ports/outbound.py`), y caso de uso `ServicioEnvio` (`application/services/shipment_service.py`).
+  - `adapters/`:
+    - `adapters/inbound/http/`: Adaptador HTTP en FastAPI (`api.py`), desacoplado de la composición y de la persistencia.
+    - `adapters/outbound/postgres/`: Conexión Singleton a PostgreSQL (`database.py`) y repositorio PostgreSQL (`postgres_repository.py`) con `NUMERIC(12, 2)` y migración segura.
+  - `composition.py` y `main.py`: *Composition root* y arranque de la aplicación (`lifespan` inicializa el esquema una sola vez).
 - **Patrones implementados:**
   - **Singleton:** `DatabaseConnection` garantiza una única instancia y lee `DATABASE_URL` desde variables de entorno.
   - **Strategy:** `EstrategiaEnvio` (`EnvioNacional`: `peso * 2`, `EnvioInternacional`: `peso * 10`).

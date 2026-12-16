@@ -10,6 +10,21 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shipping_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: 1. Clonar el código del repositorio
         uses: actions/checkout@v4
@@ -25,9 +40,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 4. Ejecutar pruebas unitarias y validar cobertura (>= 70%)
+      - name: 4. Ejecutar pruebas unitarias e integración y validar cobertura (>= 70%)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shipping_db
+          RUN_POSTGRES_TESTS: "1"
         run: |
-          pytest --cov=domain --cov=service --cov=adapters --cov-fail-under=70
+          pytest --cov=domain --cov=application --cov=adapters --cov-fail-under=70
 
       - name: 5. Verificar que la imagen Docker construye sin errores
         run: |
