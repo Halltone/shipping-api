@@ -6,9 +6,8 @@ from adapters.outbound.postgres.database import DatabaseConnection
 class RepositorioPostgres(RepositorioEnvios):
     def __init__(self):
         self.db = DatabaseConnection()
-        self._crear_tabla()
 
-    def _crear_tabla(self):
+    def inicializar_esquema(self) -> None:
         query = """
         CREATE TABLE IF NOT EXISTS envios (
             id SERIAL PRIMARY KEY,
