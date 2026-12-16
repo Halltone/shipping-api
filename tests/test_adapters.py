@@ -25,6 +25,9 @@ def test_api_endpoints():
         resp_error_peso = client.post("/envios", json={"peso": -5.0, "tipo_de_envio": "nacional"})
         assert resp_error_peso.status_code == 400
 
+        resp_error_peso_max = client.post("/envios", json={"peso": 1000.01, "tipo_de_envio": "nacional"})
+        assert resp_error_peso_max.status_code == 400
+
         resp_error_tipo = client.post("/envios", json={"peso": 2.0, "tipo_de_envio": "espacial"})
         assert resp_error_tipo.status_code == 400
 
