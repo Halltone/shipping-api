@@ -73,6 +73,6 @@ class RepositorioPostgres(RepositorioEnvios):
                 cur.execute(query)
                 filas = cur.fetchall()
         return [
-            Envio(id=fila[0], peso=fila[1], tipo_de_envio=fila[2], costo_total=fila[3])
+            Envio.reconstruir(id=fila[0], peso=fila[1], tipo_de_envio=fila[2], costo_total=fila[3])
             for fila in filas
         ]
