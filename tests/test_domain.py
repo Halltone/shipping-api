@@ -42,3 +42,21 @@ def test_costo_decimal_round_half_up_y_no_cero():
 def test_envio_rechaza_costo_cero():
     with pytest.raises(ValueError):
         Envio(peso=1.0, tipo_de_envio="nacional", costo_total=Decimal("0.00"))
+
+
+def test_envio_limite_creacion_y_reconstruccion():
+    envio_limite = Envio(peso=1000.0, tipo_de_envio="nacional", costo_total=Decimal("2000.00"))
+    assert envio_limite.peso == 1000.0
+
+    with pytest.raises(ValueError):
+        Envio(peso=1000.01, tipo_de_envio="nacional", costo_total=Decimal("2000.02"))
+
+    envio_historico = Envio.reconstruir(
+        id=99,
+        peso=5000.0,
+        tipo_de_envio="internacional",
+        costo_total=Decimal("50000.00"),
+    )
+    assert envio_historico.id == 99
+    assert envio_historico.peso == 5000.0
+    assert envio_historico.costo_total == Decimal("50000.00")
