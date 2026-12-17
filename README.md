@@ -5,7 +5,7 @@ API REST construida con **FastAPI**, **PostgreSQL** (`psycopg`) y **Arquitectura
 ## Arquitectura y Patrones de Diseño
 
 - **Arquitectura Hexagonal:**
-  - `domain/`: Entidad `Envio` y validaciones de invariantes (`peso` finito `> 0` y `<= 1000.0` kg, `tipo_de_envio` normalizado, `costo_total` en `Decimal` con `ROUND_HALF_UP` y `> 0.00`) en `domain/models.py`; estrategias de tarifa y fábrica (`domain/strategies.py`). Sin dependencias de FastAPI ni de PostgreSQL.
+  - `domain/`: Entidad `Envio` y validaciones de invariantes (`peso` finito `> 0` y `<= 1000.0` kg al crear, permitiendo reconstruir históricos mediante `Envio.reconstruir`; `tipo_de_envio` normalizado; `costo_total` en `Decimal` con `ROUND_HALF_UP` y `> 0.00`) en `domain/models.py`; estrategias de tarifa y fábrica (`domain/strategies.py`). Sin dependencias de FastAPI ni de PostgreSQL.
   - `application/`: Puertos de entrada (`application/ports/inbound.py`) y salida (`application/ports/outbound.py`), y caso de uso `ServicioEnvio` (`application/services/shipment_service.py`).
   - `adapters/`:
     - `adapters/inbound/http/`: Adaptador HTTP en FastAPI (`api.py`), desacoplado de la composición y de la persistencia.
@@ -95,7 +95,7 @@ Calcula el costo del envío y lo guarda en base de datos.
     "costo_total": 10.0
   }
   ```
-- **Errores:** Devuelve `400 Bad Request` si `peso <= 0` o si `tipo_de_envio` no es válido.
+- **Errores:** Devuelve `400 Bad Request` si `peso <= 0`, no es finito, supera `1000.0` kg, si el costo redondeado es `0.00` o si `tipo_de_envio` no es válido.
 
 ### `GET /envios`
 
